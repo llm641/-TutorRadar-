@@ -4,6 +4,6 @@
   "framework": "vite",
   "rewrites": [
     { "source": "/ds-api/:path*", "destination": "/api/deepseek" },
-    { "source": "/amap-api/:path*", "destination": "/api/amap/:path*" }
+    { "source": "/amap-api/:path*", "destination": "/api/amap?_amap_path=:path*" }
   ]
 }
