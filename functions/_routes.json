@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "include": [
+    "/ds-api/*",
+    "/amap-api/*"
+  ],
+  "exclude": []
+}

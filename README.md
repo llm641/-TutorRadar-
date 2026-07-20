@@ -26,11 +26,9 @@ npm install
 配置 API key（复制 `.env.example` 为 `.env`）：
 
 ```
-AMAP_KEY=你的高德Web服务key      # https://lbs.amap.com
+AMAP_KEY=你的高德Web服务key      # https://lbs.amap.com （必须选「Web服务」类型）
 DEEPSEEK_KEY=你的deepseek_key   # https://platform.deepseek.com
 ```
-
-> ⚠️ 高德 key 必须选 **「Web服务」** 类型，不是「Web端(JS API)」，否则报 `USERKEY_PLAT_NOMATCH`。
 
 ```bash
 npm run dev            # 开发服务器
@@ -39,7 +37,27 @@ npm run test:contract  # LLM 解析契约测试（需 dev server）
 npm run build          # 生产构建
 ```
 
-## 部署到 Vercel（5 分钟）
+## 🚀 生产部署
+
+### 方案 A：Cloudflare Pages + 自定义域名（国内稳定访问，推荐）
+
+**免备案、免实名、一年 ~20 元域名费，国内可直接访问。**
+
+完整 30 分钟部署指南见 **[DEPLOY.md](./DEPLOY.md)**。
+
+核心步骤：
+1. 在 NameSilo 买 `.top` 域名（~20 元/年）
+2. 注册 Cloudflare，把域名 NS 切过去
+3. Cloudflare Pages → 连 GitHub → 构建 → 绑定域名
+4. 配环境变量 `AMAP_KEY` + `DEEPSEEK_KEY`
+
+### 方案 B：Vercel（国际访问，备用）
+
+5 分钟部署到 `xxx.vercel.app`，但**国内被墙**，需梯子访问。
+
+详细步骤见下方 Vercel 部署指南。
+
+## Vercel 部署指南（国际版）
 
 ### 1. 导入 GitHub 仓库
 - 打开 [vercel.com/new](https://vercel.com/new)
@@ -47,11 +65,10 @@ npm run build          # 生产构建
 - 选择 `llm641/-TutorRadar-`，点 `Import`
 
 ### 2. 配置 Framework
-Vercel 会自动检测 Vite，确认这些设置：
+Vercel 自动检测 Vite，确认这些设置：
 - **Framework Preset**: `Vite`
 - **Build Command**: `npm run build`
 - **Output Directory**: `dist`
-- **Install Command**: `npm install`
 
 ### 3. 配置环境变量（关键！）
 点 `Environment Variables`，添加两个：
@@ -64,12 +81,12 @@ Vercel 会自动检测 Vite，确认这些设置：
 > Environment 默认勾选 `Production` / `Preview` / `Development` 三项。
 
 ### 4. 部署
-点 `Deploy`，等待 2-3 分钟构建完成，会得到公开链接 `https://xxx.vercel.app`。
+点 `Deploy`，等待 2-3 分钟构建完成。
 
 ### 工作原理
 - `vercel.json` 把 `/ds-api/*` 和 `/amap-api/*` 重写到 serverless 函数
-- `api/deepseek.js` 和 `api/amap/[...path].js` 在服务端注入 key，转发请求
-- 前端代码**零改动**，本地开发继续走 Vite proxy
+- `api/deepseek.js` 和 `api/amap.js` 在服务端注入 key 转发请求
+- 前端代码**零改动**，本地继续走 Vite proxy
 - key 永远不会暴露到浏览器
 
 ## 技术栈
@@ -79,7 +96,7 @@ Vercel 会自动检测 Vite，确认这些设置：
 - 高德地图 Web 服务 API — 地理编码 + 路线规划
 - DeepSeek API — 非结构化家教消息解析
 - Vitest — 单元测试
-- Vercel Serverless — 生产 API 代理
+- Cloudflare Pages Functions / Vercel Serverless — 生产 API 代理
 
 ## 项目结构
 
@@ -90,9 +107,13 @@ src/
 ├── geo.js           # 高德地理编码 + 路线规划
 ├── utils.js         # 价格折算、通勤分级等纯函数
 └── styles/app.css   # 设计令牌 + 双重边框架构
-api/
-├── deepseek.js       # Vercel serverless：DeepSeek 代理
-└── amap/[...path].js # Vercel serverless：高德代理
+api/                          # Vercel Serverless Functions
+├── deepseek.js
+└── amap.js
+functions/                    # Cloudflare Pages Functions
+├── ds-api/chat/completions.js
+├── amap-api/[[path]].js
+└── _routes.json
 tests/
 ├── fixtures.js      # 6 条真实群消息测试集
 ├── utils.test.js    # 22 个纯函数单测
