@@ -18,8 +18,8 @@
 ## 本地运行
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/tutor-radar.git
-cd tutor-radar
+git clone https://github.com/llm641/-TutorRadar-.git
+cd -TutorRadar-
 npm install
 ```
 
@@ -33,10 +33,44 @@ DEEPSEEK_KEY=你的deepseek_key   # https://platform.deepseek.com
 > ⚠️ 高德 key 必须选 **「Web服务」** 类型，不是「Web端(JS API)」，否则报 `USERKEY_PLAT_NOMATCH`。
 
 ```bash
-npm run dev
+npm run dev            # 开发服务器
+npm run test           # 纯函数单测（离线可用）
+npm run test:contract  # LLM 解析契约测试（需 dev server）
+npm run build          # 生产构建
 ```
 
-打开浏览器访问显示的本地地址。
+## 部署到 Vercel（5 分钟）
+
+### 1. 导入 GitHub 仓库
+- 打开 [vercel.com/new](https://vercel.com/new)
+- 点 `Import Git Repository`
+- 选择 `llm641/-TutorRadar-`，点 `Import`
+
+### 2. 配置 Framework
+Vercel 会自动检测 Vite，确认这些设置：
+- **Framework Preset**: `Vite`
+- **Build Command**: `npm run build`
+- **Output Directory**: `dist`
+- **Install Command**: `npm install`
+
+### 3. 配置环境变量（关键！）
+点 `Environment Variables`，添加两个：
+
+| Key | Value |
+|---|---|
+| `AMAP_KEY` | 你的高德 Web 服务 key |
+| `DEEPSEEK_KEY` | 你的 DeepSeek API key |
+
+> Environment 默认勾选 `Production` / `Preview` / `Development` 三项。
+
+### 4. 部署
+点 `Deploy`，等待 2-3 分钟构建完成，会得到公开链接 `https://xxx.vercel.app`。
+
+### 工作原理
+- `vercel.json` 把 `/ds-api/*` 和 `/amap-api/*` 重写到 serverless 函数
+- `api/deepseek.js` 和 `api/amap/[...path].js` 在服务端注入 key，转发请求
+- 前端代码**零改动**，本地开发继续走 Vite proxy
+- key 永远不会暴露到浏览器
 
 ## 技术栈
 
@@ -45,19 +79,24 @@ npm run dev
 - 高德地图 Web 服务 API — 地理编码 + 路线规划
 - DeepSeek API — 非结构化家教消息解析
 - Vitest — 单元测试
+- Vercel Serverless — 生产 API 代理
 
 ## 项目结构
 
 ```
 src/
-├── App.vue          # 主页面
+├── App.vue          # 主页面（high-end UI）
 ├── parser.js        # DeepSeek 解析服务
 ├── geo.js           # 高德地理编码 + 路线规划
 ├── utils.js         # 价格折算、通勤分级等纯函数
-└── styles/app.css   # 全局样式 + 设计令牌
+└── styles/app.css   # 设计令牌 + 双重边框架构
+api/
+├── deepseek.js       # Vercel serverless：DeepSeek 代理
+└── amap/[...path].js # Vercel serverless：高德代理
 tests/
 ├── fixtures.js      # 6 条真实群消息测试集
-└── parser.test.js   # 解析契约测试
+├── utils.test.js    # 22 个纯函数单测
+└── parser.test.js   # 2 个 LLM 解析契约测试
 ```
 
 ## License
