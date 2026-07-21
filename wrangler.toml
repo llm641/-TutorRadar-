@@ -1,11 +1,9 @@
-# Cloudflare Pages 配置 — 前端纯静态 + Functions 代理
-# Cloudflare Pages 的 functions/ 目录自动识别为边缘函数
+# Cloudflare Pages 配置
+# 前端构建到 dist/，Functions 在 functions/ 目录自动识别
 # 前端代码零改动，/ds-api/* 和 /amap-api/* 由 Functions 拦截代理
 
-# 构建命令
-[build]
-command = "npm run build"
-output = "dist"
+name = "tutor-radar"
+pages_build_output_dir = "dist"
 
-# 环境变量在 Cloudflare Dashboard 配置（不写进文件）
+# 环境变量在 Cloudflare Dashboard 或 wrangler secret 配置
 # 需要配置：AMAP_KEY + DEEPSEEK_KEY
